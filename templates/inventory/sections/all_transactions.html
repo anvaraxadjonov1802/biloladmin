@@ -1,0 +1,118 @@
+{% extends 'inventory/base.html' %}
+{% load static %}
+{% block content %}
+<div class="container mt-5">
+
+    <!-- FILTR QISMI -->
+    <div class="card shadow-sm border-0 rounded-4 mb-4">
+        <div class="card-header bg-light rounded-top-4">
+            <h5 class="mb-0"><i class="bi bi-funnel me-2"></i> Tranzaksiyalarni filtrlash</h5>
+        </div>
+        <div class="card-body">
+            <form method="get" class="row g-3 align-items-end">
+                <div class="col-md-3">
+                    <label class="form-label">Tranzaksiya turi</label>
+                    <select name="kind" class="form-select">
+                        <option value="">Barchasi</option>
+                        <option value="sale" {% if request.GET.kind == "sale" %}selected{% endif %}>Sotuv</option>
+                        <option value="payment" {% if request.GET.kind == "payment" %}selected{% endif %}>To‘lov</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">To‘lov turi</label>
+                    <select name="payment_type" class="form-select">
+                        <option value="">Barchasi</option>
+                        <option value="cash" {% if request.GET.payment_type == "cash" %}selected{% endif %}>Naqd</option>
+                        <option value="debt" {% if request.GET.payment_type == "debt" %}selected{% endif %}>Qarzga</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Mijoz nomi</label>
+                    <input type="text" name="search" value="{{ request.GET.search }}" class="form-control" placeholder="Mijoz nomi bo‘yicha qidirish...">
+                </div>
+                <div class="col-md-2 d-flex gap-2">
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="bi bi-search"></i> Qidirish
+                    </button>
+                    <a href="{% url 'all_transactions' %}" class="btn btn-outline-secondary w-100">
+                        <i class="bi bi-arrow-clockwise"></i>Tozalash
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- JADVAL QISMI -->
+    <div class="card shadow-lg border-0 rounded-4">
+        <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center rounded-top-4">
+            <h4 class="mb-0"><i class="bi bi-receipt me-2"></i> Barcha tranzaksiyalar</h4>
+            <span class="badge bg-light text-primary fs-6">{{ transactions|length }} ta</span>
+        </div>
+
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table align-middle table-hover mb-0">
+                    <thead class="table-light">
+                        <tr class="text-center">
+                            <th>#</th>
+                            <th>Turi</th>
+                            <th>To‘lov turi</th>
+                            <th>Mijoz</th>
+                            <th>Izoh / Mahsulot</th>
+                            <th>Miqdor (so‘m)</th>
+                            <th>Sana</th>
+                            <th>Amal</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for t in transactions %}
+                        <tr class="text-center">
+                            <td>{{ forloop.counter }}</td>
+                            <td>
+                                {% if t.kind == 'sale' %}
+                                    <span class="badge bg-success">Sotuv</span>
+                                {% else %}
+                                    <span class="badge bg-info text-dark">To‘lov</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if t.payment_type == 'cash' %}
+                                    <span class="badge bg-success">Naqd</span>
+                                {% elif t.payment_type == 'debt' %}
+                                    <span class="badge bg-warning text-dark">Qarzga</span>
+                                {% else %}
+                                    <span class="text-muted">—</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <strong>{{ t.customer.name }}</strong><br>
+{#                                <small class="text-muted">{{ t.customer.phone }}</small>#}
+                            </td>
+                            <td>{{ t.title }}</td>
+                            <td class="fw-bold text-end text-primary">{{ t.amount|floatformat:0 }} so‘m</td>
+                            <td>{{ t.created_at|date:"d.m.Y H:i" }}</td>
+                            <td>
+                                <a href="{% url 'customer_detail' t.customer.pk %}" class="btn btn-sm btn-outline-primary">
+                                    <i class="bi bi-eye"></i> Batafsil
+                                </a>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="8" class="text-center text-muted py-4">
+                                <i class="bi bi-inbox fs-3 d-block mb-2"></i>
+                                Mos tranzaksiya topilmadi
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card-footer text-end bg-light">
+            <small class="text-muted">Oxirgi yangilanish: {{ now|date:"d.m.Y H:i" }}</small>
+        </div>
+    </div>
+</div>
+{% endblock %}

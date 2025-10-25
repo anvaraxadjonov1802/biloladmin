@@ -1,0 +1,191 @@
+{% extends "inventory/base.html" %}
+{% block content %}
+<div class="container mt-5">
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold mb-1 text-dark">{{ customer.name }}</h2>
+            <p class="mb-0 text-muted">
+                <i class="bi bi-telephone me-2"></i>{{ customer.phone|default:"-" }} |
+                <i class="bi bi-geo-alt me-2"></i>{{ customer.address|default:"Manzil kiritilmagan" }}
+            </p>
+            <p class="mt-2 fw-semibold">
+                💰 Qarzdorlik:
+                <span class="{% if customer.balance > 0 %}text-danger{% else %}text-success{% endif %}">
+                    {{ customer.balance|floatformat:2 }} so‘m
+                </span>
+            </p>
+        </div>
+        <div class="d-flex gap-2">
+            <button class="btn btn-success d-flex align-items-center" data-bs-toggle="modal" data-bs-target="#saleModal">
+                <i class="bi bi-bag-plus me-2"></i> Yangi sotuv
+            </button>
+            <button class="btn btn-warning d-flex align-items-center" data-bs-toggle="modal" data-bs-target="#paymentModal">
+                <i class="bi bi-cash-coin me-2"></i> Qarzni so‘ndirish
+            </button>
+        </div>
+    </div>
+
+    <!-- Sotuvlar jadvali -->
+    <div class="card border-0 shadow-sm rounded-3 mb-4">
+        <div class="card-header bg-light d-flex justify-content-between align-items-center">
+            <h5 class="mb-0 fw-bold text-primary"><i class="bi bi-cart-check me-2"></i>Sotuvlar</h5>
+        </div>
+        <div class="card-body p-0">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>#</th>
+                        <th>Mahsulot</th>
+                        <th>Miqdor</th>
+                        <th>To‘lov turi</th>
+                        <th class="text-end">Summa (so‘m)</th>
+                        <th class="text-end">Sana</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for s in sales %}
+                        <tr>
+                            <td>{{ forloop.counter }}</td>
+                            <td>{{ s.product.name }}</td>
+                            <td>{{ s.quantity }}</td>
+                            <td>
+                                {% if s.payment_type == 'cash' %}
+                                    <span class="badge bg-success">Naqd</span>
+                                {% else %}
+                                    <span class="badge bg-danger">Qarzga</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-end">{{ s.total_price|floatformat:2 }}</td>
+                            <td class="text-end text-muted">{{ s.created_at|date:"d.m.Y H:i" }}</td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="6" class="text-center text-muted py-4">Hozircha sotuvlar yo‘q</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- To‘lovlar jadvali -->
+    <div class="card border-0 shadow-sm rounded-3">
+        <div class="card-header bg-light d-flex justify-content-between align-items-center">
+            <h5 class="mb-0 fw-bold text-primary"><i class="bi bi-credit-card-2-front me-2"></i>To‘lovlar</h5>
+        </div>
+        <div class="card-body p-0">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>#</th>
+                        <th>To‘lov turi</th>
+                        <th>Izoh</th>
+                        <th class="text-end">Summa (so‘m)</th>
+                        <th class="text-end">Sana</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for t in transactions %}
+                        <tr>
+                            <td>{{ forloop.counter }}</td>
+                            <td>
+                                {% if t.payment_type == 'cash' %}
+                                    <span class="badge bg-success">Naqd</span>
+                                {% else %}
+                                    <span class="badge bg-danger">Qarzga</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ t.note|default:"(izoh yo‘q)" }}</td>
+                            <td class="text-end">{{ t.amount|floatformat:2 }}</td>
+                            <td class="text-end text-muted">{{ t.created_at|date:"d.m.Y H:i" }}</td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="5" class="text-center text-muted py-4">Hozircha to‘lovlar yo‘q</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL: Yangi Sotuv -->
+<div class="modal fade" id="saleModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 shadow-lg rounded-3">
+      <div class="modal-header bg-success text-white">
+        <h5 class="modal-title fw-semibold"><i class="bi bi-bag-plus me-2"></i>Yangi sotuv</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <form method="post">
+          {% csrf_token %}
+          <input type="hidden" name="sale_submit" value="1">
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Mahsulot</label>
+            <select name="product" class="form-select" required>
+              {% for p in products %}
+                <option value="{{ p.id }}">{{ p.name }} ({{ p.quantity }} dona mavjud)</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Miqdor</label>
+            <input type="number" name="quantity" class="form-control" min="1" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">To‘lov turi</label>
+            <select name="payment_type" class="form-select">
+              <option value="cash">Naqd</option>
+              <option value="debt">Qarzga</option>
+            </select>
+          </div>
+          <div class="text-end">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Bekor qilish</button>
+            <button class="btn btn-success">Saqlash</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: Qarzni so‘ndirish -->
+<div class="modal fade" id="paymentModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 shadow-lg rounded-3">
+      <div class="modal-header bg-warning text-dark">
+        <h5 class="modal-title fw-semibold"><i class="bi bi-cash-coin me-2"></i>Qarzni so‘ndirish</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <form method="post">
+          {% csrf_token %}
+          <input type="hidden" name="transaction_submit" value="1">
+          <div class="mb-3">
+            <label class="form-label fw-semibold">To‘lov summasi</label>
+            <input type="number" name="amount" class="form-control" min="1" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Izoh</label>
+            <input type="text" name="note" class="form-control" placeholder="Masalan: qarz to‘lovi">
+          </div>
+          <div class="text-end">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Bekor qilish</button>
+            <button class="btn btn-warning">Saqlash</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+    .card { border-radius: 0.75rem; }
+    .table-hover tbody tr:hover { background-color: #f8f9fa; transition: 0.2s; }
+    .btn-success, .btn-warning { font-weight: 500; }
+    .modal-content { border-radius: 0.75rem; }
+</style>
+{% endblock %}

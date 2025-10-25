@@ -1,0 +1,273 @@
+{% extends 'inventory/base.html' %}
+{% load static %}
+
+{% block extra_css %}
+    <style>
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+
+
+        .small-muted {
+            color: #aaa;
+            font-size: 0.85rem;
+        }
+
+        /* === Firm Card Premium Style === */
+        .firm-card {
+            background: linear-gradient(145deg, #ffffff, #f8fafc);
+            border-radius: 16px;
+            padding: 18px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.06);
+            transition: all 0.25s ease;
+            border: 1px solid rgba(226, 232, 240, 0.8);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .firm-card::before {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(120deg, rgba(59, 130, 246, 0.07), rgba(16, 185, 129, 0.07));
+            opacity: 0;
+            transition: opacity 0.25s ease;
+        }
+
+        .firm-card:hover::before {
+            opacity: 1;
+        }
+
+        .firm-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+        }
+
+        .firm-icon {
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(135deg, #10b981, #34d399);
+            color: white;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            box-shadow: 0 3px 6px rgba(16, 185, 129, 0.3);
+        }
+
+        .firm-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .firm-name {
+            font-weight: 700;
+            font-size: 1.05rem;
+            color: #0f172a;
+        }
+
+        .firm-sub {
+            font-size: 0.9rem;
+            color: #64748b;
+        }
+
+        .balance-box {
+            background: #f1f5f9;
+            border-radius: 10px;
+            padding: 6px 10px;
+            display: inline-block;
+            font-size: 0.9rem;
+            color: #0f172a;
+            font-weight: 600;
+            min-width: 120px;
+            text-align: center;
+        }
+
+        .firm-footer {
+            border-top: 1px solid #e2e8f0;
+            margin-top: 14px;
+            padding-top: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .firm-footer a {
+            text-decoration: none;
+            color: #2563eb;
+            font-weight: 500;
+            transition: color 0.2s ease;
+        }
+
+        .firm-footer a:hover {
+            color: #1d4ed8;
+        }
+
+        /* Phone info */
+        .firm-phone {
+            color: #94a3b8;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-top: 6px;
+        }
+    </style>
+{% endblock %}
+
+
+{% block content %}
+    <div class="container-fluid mt-3">
+
+        <!-- Header -->
+        <div class="page-header">
+            <div>
+                <h2 class="text-success fw-semibold mb-1"><i class="fa-solid fa-building"></i> Firmalar ro‘yxati</h2>
+                <div class="small-muted">Oxirgi yangilanish: {{ last_updated|date:"Y-m-d H:i" }}</div>
+            </div>
+            <div>
+                <button class="btn btn-success" data-bs-toggle="modal" data-bs-target="#addFirmModal">
+                    <i class="fa-solid fa-plus"></i> Yangi firma
+                </button>
+
+            </div>
+        </div>
+
+        <!-- Search -->
+        <div class="mb-3">
+            <input type="text" id="searchFirma" class="form-control shadow-sm"
+                   placeholder="🔍 Firma nomi yoki telefon raqami bo‘yicha qidirish...">
+        </div>
+
+        <!-- Firm list -->
+        <div class="row g-3" id="firmList">
+            {% for firm in firms %}
+                <div class="col-12 col-md-3">
+                    <a href="{% url 'firm_detail' firm.id %}" class="text-decoration-none" style="display: block">
+                        <div class="firm-card">
+                            <div class="firm-header">
+                                <div class="firm-icon">
+                                    <i class="fa-solid fa-building"></i>
+                                </div>
+                                <div class="balance-box">
+                                    {{ firm.balance|default:"0" }} so'm
+                                </div>
+                            </div>
+
+                            <div class="mt-3">
+                                <div class="firm-name">{{ firm.name }}</div>
+                                <div class="firm-sub">{{ firm.address|default:"Manzil yo'q" }}</div>
+                                <div class="firm-phone">
+                                    <i class="fa-solid fa-phone"></i>
+                                    <span>{{ firm.phone|default:"Telefon yo'q" }}</span>
+                                </div>
+                            </div>
+
+                            <div class="firm-footer mt-3">
+                                <a href="{% url 'firm_detail' firm.id %}">
+                                    <i class="fa-solid fa-circle-info me-1"></i>Batafsil
+                                </a>
+                                <i class="fa-solid fa-chevron-right small text-muted"></i>
+
+                            </div>
+                        </div>
+                    </a>
+                </div>
+            {% empty %}
+                <div class="col-12 text-center text-muted py-5">
+                    <p>Hozircha hech qanday firma mavjud emas.</p>
+                    <button class="btn btn-success" data-bs-toggle="modal" data-bs-target="#addFirmModal">
+                        <i class="fa-solid fa-plus"></i> Firma qo‘shish
+                    </button>
+                </div>
+            {% endfor %}
+        </div>
+
+    </div>
+
+    <!-- 1️⃣ Modal: Yangi firma -->
+    <div class="modal fade" id="addFirmModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content shadow-lg border-0">
+                <div class="modal-header bg-success text-white">
+                    <h5 class="modal-title"><i class="fa-solid fa-building-circle-check me-2"></i> Yangi firma qo‘shish
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <form method="post" action="{% url 'add_firm' %}">
+                    {% csrf_token %}
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label class="form-label">Firma nomi</label>
+                            <input type="text" name="name" class="form-control" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Manzil</label>
+                            <input type="text" name="address" class="form-control">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Telefon raqami</label>
+                            <input type="text" name="phone" class="form-control">
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="submit" class="btn btn-success w-100">Saqlash</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+
+{% endblock %}
+
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const searchInput = document.getElementById("searchFirma");
+    const firmCards = document.querySelectorAll("#firmList .col-12");
+
+    // 🔍 Qidiruv (live search)
+    searchInput.addEventListener("keyup", () => {
+        const query = searchInput.value.toLowerCase();
+        firmCards.forEach(card => {
+            const text = card.textContent.toLowerCase();
+            card.style.display = text.includes(query) ? "" : "none";
+        });
+    });
+
+    // ✅ Firma qo‘shilgandan keyin toast ko‘rsatish
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.get('added') === 'true') {
+        showToast("✅ Yangi firma muvaffaqiyatli qo‘shildi!");
+    }
+
+    // 🔔 Toast funksiyasi
+    function showToast(message) {
+        const toastContainer = document.createElement('div');
+        toastContainer.className = 'toast-container position-fixed bottom-0 end-0 p-3';
+        toastContainer.innerHTML = `
+            <div id="liveToast" class="toast align-items-center text-white bg-success border-0 shadow" role="alert">
+                <div class="d-flex">
+                    <div class="toast-body fw-semibold">${message}</div>
+                    <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+                </div>
+            </div>`;
+        document.body.appendChild(toastContainer);
+
+        const toastEl = document.getElementById('liveToast');
+        const toast = new bootstrap.Toast(toastEl);
+        toast.show();
+    }
+});
+</script>
+{% endblock %}
+

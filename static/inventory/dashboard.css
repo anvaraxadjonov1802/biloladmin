@@ -1,0 +1,88 @@
+
+
+.topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px
+}
+
+.card-spot {
+    background: var(--card);
+    border-radius: 12px;
+    padding: 18px;
+    box-shadow: 0 6px 18px rgba(18, 24, 36, 0.06);
+    border: 1px solid var(--soft-border)
+}
+
+.stat-title {
+    font-size: 13px;
+    color: var(--muted)
+}
+
+.stat-value {
+    font-size: 22px;
+    font-weight: 800
+}
+
+/* nicer badges */
+.kpi-icon {
+    width: 52px;
+    height: 52px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white
+}
+
+/* tables */
+.table thead th {
+    border-bottom: 0;
+    color: #536178;
+    font-weight: 600;
+    font-size: 13px
+}
+
+.table tbody tr {
+    background: transparent
+}
+
+/* quick actions */
+.quick-actions .btn {
+    border-radius: 10px
+}
+
+
+
+/* responsive */
+@media (max-width: 900px) {
+    .sidebar {
+        position: relative;
+        width: 100%;
+        height: auto
+    }
+
+    .main {
+        margin-left: 0;
+        padding: 18px
+    }
+}
+
+/* subtle animations */
+.fade-up {
+    transform: translateY(8px);
+    opacity: 0;
+    animation: fadeUp 0.6s ease forwards
+}
+
+@keyframes fadeUp {
+    to {
+        transform: none;
+        opacity: 1
+    }
+}
+
+.nav-item a {
+    pointer-events: auto !important;
+}

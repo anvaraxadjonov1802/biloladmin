@@ -1,0 +1,173 @@
+{% extends 'inventory/base.html' %}
+{% load static %}
+
+{% block title %}Qarzdorlar ro'yxati{% endblock %}
+
+{% block content %}
+    <div class="container py-4">
+
+        <!-- Sarlavha -->
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 class="fw-bold text-primary mb-0">
+                <i class="fa-solid fa-hand-holding-dollar me-2 text-success"></i>
+                Qarzlar ro'yxati
+            </h2>
+            <input id="searchDebt" type="text" class="form-control w-25" placeholder="Qidiruv...">
+        </div>
+
+        <!-- Agar ro'yxat bo'sh bo'lsa -->
+        {% if debts.count == 0 %}
+            <div class="alert alert-info text-center shadow-sm rounded-3">
+                Hozircha hech qanday qarzdor mavjud emas.
+            </div>
+        {% endif %}
+
+        <!-- Qarzdorlar ro'yxati -->
+        <div class="row" id="debtList">
+            {% for debt in debts %}
+                <div class="col-12 col-md-6 col-lg-4 mb-4">
+                    <div class="debt-card">
+                        <div class="debt-header">
+                            <div class="debt-icon">
+                                <i class="fa-solid fa-user-tie"></i>
+                            </div>
+                            <div class="debt-amount">
+                                {{ debt.balance|floatformat:2 }} so'm
+                            </div>
+                        </div>
+
+                        <div class="mt-3">
+                            <div class="debt-name">{{ debt.name }}</div>
+                            <div class="debt-phone">
+                                <i class="fa-solid fa-phone"></i>
+                                <span>{{ debt.phone|default:"Telefon mavjud emas" }}</span>
+                            </div>
+    {#                            <div class="debt-date text-muted mt-2">#}
+    {#                                <i class="fa-solid fa-calendar-day"></i>#}
+    {#                                {{ debt.created_at|date:"d.m.Y" }}#}
+    {#                            </div>#}
+                        </div>
+
+                        <div class="debt-footer mt-3">
+                            <a href="{% url 'firm_detail' debt.id %}" class="text-decoration-none fw-semibold">
+                                <i class="fa-solid fa-circle-info me-1"></i> Batafsil
+                            </a>
+                            <i class="fa-solid fa-chevron-right small text-muted"></i>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+
+    </div>
+{% endblock %}
+
+
+{% block extra_css %}
+    <style>
+        /* === Debt Card Style === */
+        .debt-card {
+            background: linear-gradient(145deg, #ffffff, #f8fafc);
+            border-radius: 16px;
+            padding: 18px;
+            border: 1px solid rgba(226, 232, 240, 0.8);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.06);
+            transition: all 0.25s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .debt-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+        }
+
+        .debt-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .debt-icon {
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(135deg, #f59e0b, #fbbf24);
+            color: white;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            box-shadow: 0 3px 6px rgba(245, 158, 11, 0.3);
+        }
+
+        .debt-amount {
+            background: #f1f5f9;
+            border-radius: 10px;
+            padding: 6px 10px;
+            font-weight: 600;
+            color: #0f172a;
+            font-size: 0.95rem;
+        }
+
+        .debt-name {
+            font-weight: 700;
+            font-size: 1.05rem;
+            color: #0f172a;
+        }
+
+        .debt-phone {
+            color: #64748b;
+            font-size: 0.9rem;
+            margin-top: 4px;
+        }
+
+        .debt-footer {
+            border-top: 1px solid #e2e8f0;
+            margin-top: 14px;
+            padding-top: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .debt-footer a {
+            color: #2563eb;
+            transition: color 0.2s ease;
+        }
+
+        .debt-footer a:hover {
+            color: #1d4ed8;
+        }
+    </style>
+{% endblock %}
+
+
+{% block extra_js %}
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const searchInput = document.getElementById("searchDebt");
+            const debtCards = document.querySelectorAll("#debtList > div"); // har bir col div
+
+            searchInput.addEventListener("keyup", () => {
+                const query = searchInput.value.trim().toLowerCase();
+
+                debtCards.forEach(card => {
+                    // faqat matnli kontentni qidiruv uchun olamiz
+                    const text = card.querySelector(".debt-name").textContent.toLowerCase() +
+                        card.querySelector(".debt-phone").textContent.toLowerCase();
+
+                    // qidiruvni filtrlash
+                    if (text.includes(query)) {
+                        card.style.display = "";
+                    } else {
+                        card.style.display = "none";
+                    }
+                });
+            });
+        });
+    </script>
+{% endblock %}
+
+
